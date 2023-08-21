@@ -1,3 +1,6 @@
+## FAQ
+* [Can I create hacks with this project?](Can-I-create-hacks-with-this-project)
+
 ## Guides
 * [Decompiling a function](Decompiling-a-function)
 
