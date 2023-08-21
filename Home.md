@@ -1,5 +1,6 @@
 ## FAQ
 * [Can I create hacks with this project?](Can-I-create-hacks-with-this-project)
+* [Is the EU version supported?](Is-the-EU-version-supported)
 
 ## Guides
 * [Decompiling a function](Decompiling-a-function)
