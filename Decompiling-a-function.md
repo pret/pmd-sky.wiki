@@ -19,11 +19,55 @@ You'll be prompted to create a new scratch by filling in a couple of fields.
 * Choose the DS (ARMv5TE) platform and the _Pokémon HeartGold/SoulSilver_ preset (which EoS also uses currently). This will set up the compiler and flags to match the compiler used by the EoS decomp.
 * In "Diff label", enter the name of the function you plan to decomp.
 * In "Target assembly", place the entire function from the `.s` file, including the `arm_func_start` and `arm_func_end`.
-* "Context" can contain definitions such as typedefs, structs, enums, and `extern` functions. It is technically not required, but using it will keep function source code clean when working on the scratch. You can use [m2ctx](https://github.com/pret/pmd-sky/tree/main/tools/m2ctx) to generate a default context with typedefs used by the project, or manually grab the typedefs from [nitro/types.h](https://github.com/pret/pmd-sky/blob/main/lib/include/nitro/types.h).
+* "Context" can contain definitions such as typedefs, structs, enums, and `extern` functions. It is technically not required, but using it will keep function source code clean when working on the scratch. You can grab a default context from [nitro/types.h](https://github.com/pret/pmd-sky/blob/main/lib/include/nitro/types.h); I usually exclude all the `#ifdef`s and take the typedefs along with the `#define`s for `TRUE`, `FALSE`, and `NULL`.
 
 ![Screenshot 2023-08-22 at 10 51 58 PM](https://github.com/pret/pmd-sky/assets/6516839/15d1ddc3-c757-4efd-abce-7917b05f9a95)
 
 If you filled in all fields correctly, "Create scratch" will create the scratch. The creation may fail if there are errors parsing the target assembly code, in which case you should review the parsing errors and the above instructions to see what went wrong. When the scratch is created, you'll be taken to the screen below.
 
-![Screenshot 2023-08-22 at 11 06 52 PM](https://github.com/pret/pmd-sky/assets/6516839/75c0e90b-f32d-418f-92e0-2f75db9e3637)
+![Screenshot 2023-08-22 at 11 27 51 PM](https://github.com/pret/pmd-sky/assets/6516839/ff1c577c-7192-4e64-b345-5295f0edf83e)
 
+You'll see an empty C function on the left and the assembly comparison on the right, including the target assembly you inputted during setup. With an empty C function, the compiled (current) assembly is only a `bx lr` to return from the function.
+
+## Decompiling the function
+At this point, you can begin decompiling the function. A common approach is to start with the output from an automated decompiler, like the ones in Ghidra or IDA, and clean up the code from there. Alternatively, you can write C code from scratch by looking at the target assembly.
+
+If you opt to use Ghidra and haven't already set it up, follow [this guide](https://www.starcubelabs.com/reverse-engineering-ds/#setting-up-a-reverse-engineering-environment) to do so. Once Ghidra is set up, choose the overlay of the function you're decompiling and find the function within the overlay. Copy the decompiler output into decomp.me as a starting point.
+
+> ![Screenshot 2023-08-22 at 11 12 53 PM](https://github.com/pret/pmd-sky/assets/6516839/c40587da-45df-4c29-9912-6a66b9304608)
+>
+> Decompiled function in Ghidra
+
+> ![Screenshot 2023-08-22 at 11 17 45 PM](https://github.com/pret/pmd-sky/assets/6516839/84fc7c05-9720-4a3a-a424-670b07fc0987)
+>
+> decomp.me with the Ghidra decompiler's output
+
+Ghidra uses primitive C types, but the decomp uses custom typedefs for its types, so the primitive types should be converted to the custom types. For example, `int` becomes `s32` and `bool` becomes `u8`. Also, use the macros `FALSE` and `TRUE` for booleans instead of `false` and `true`. Here's what the function looks like after cleaning up these types and macros.
+
+![Screenshot 2023-08-22 at 11 27 12 PM](https://github.com/pret/pmd-sky/assets/6516839/b6eb7a78-5679-4677-bf04-bc8d2add5875)
+
+The function now compiles successfully, but the compiled assembly does not the target assembly. In the vast majority of cases, the automated decompiler will not produce matching output. You'll have to read the target assembly and the mismatches and see what changes can be made to the C code to possibly produce a match.
+
+In the function above, you'll notice that the decompiled output uses a `!=`, but the mismatched portion of the target assembly uses `moveq` and `bxeq`. So let's try rearranging the function to use `==`.
+
+![Screenshot 2023-08-22 at 11 42 33 PM](https://github.com/pret/pmd-sky/assets/6516839/8008e5dc-7b47-49ff-84ea-41fffe091133)
+
+That did the trick! The compiled and target assembly are now matching. If desired, this function can also be cleaned up by naming variables and making some simplifications. Cleanup is not strictly required, but it will help people who are reading the function you decomped.
+
+![Screenshot 2023-08-22 at 11 47 00 PM](https://github.com/pret/pmd-sky/assets/6516839/0ed0fa91-e632-4e4b-961c-1b2ed81c5fb4)
+
+Do note that this guide uses a very short function for demonstration purposes. Longer functions will take more tweaks and possibly larger refactors to match.
+
+## Inserting the decompiled function
+Now that the function has been decompiled, you'll need to add it into the decomp project and remove the corresponding raw assembly code.
+
+1. Create a `.c` in the `src` folder and a corresponding `.h` file in `include`.
+    * Alternatively, if the function is at the beginning or end of the `.s` file, you may be able to add it to an existing C file. Check `main.lsf` to see which C (`.o`) file is right before/after the `.s` file.
+2. Add the decompiled function to the new `.c` file, along with its corresponding header in the `.h` file.
+3. Search for any externs in other files that reference the newly decompiled function. These externs can be removed and replaced with an `#include` to the new `.h` file.
+4. Remove the function's assembly code from the `.s` file.
+5. Split the `.s` file in two at the location where the function's assembly code was. The new `.s` file should be named according the the offset of the first function in the new file (e.g., `overlay_29_022E0378.s`). If the function you decompiled was at the beginning or end of the file, you can skip this step and step 6.
+6. Split the corresponding `.inc` file (in `asm/include`) to the `.s` file you split.
+7. Find the split file in `main.lsf` and add two files after it: the corresponding `.o` to the new `.c` file, and the newly split off `.s` file.
+8. Run `make tidy` and `make` to ensure that the project compiles and produces a matching ROM. If the ROM doesn't match, you can compare the mismatched files with the [asmdiff tool](https://github.com/pret/pmd-sky/tree/main/tools/asmdiff) or a hex editor to troubleshoot the issue.
+9. If you want to decompile more functions, repeat the decomp process by finding a new function and creating a new scratch. If you are done, make a PR to the main `pmd-sky` repo.
