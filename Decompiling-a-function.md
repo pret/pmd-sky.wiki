@@ -2,7 +2,7 @@
 
 Function decompilation is one of the core areas of a decomp project. In the ROM, functions are encoded as ARM (or THUMB) assembly code, and the goal is to transform this assembly into C code that produces the exact same lines of assembly when compiled. C code is easier to read and modify than assembly, making a decompiled C function easier to hack or research with.
 
-To decompile a function, you need to know both ARM assembly and C. It is also helpful (but not required) to use a reverse engineering tool like [Ghidra](https://ghidra-sre.org/) or [IDA](https://hex-rays.com/ida-pro/). This tutorial will use Ghidra, as it is free.
+To decompile a function, you need to know both ARM assembly and C. It is also helpful (but not required) to use a reverse engineering tool like [Ghidra](https://ghidra-sre.org/) or [IDA](https://hex-rays.com/ida-pro/).
 
 If you are not familiar with ARM assembly or Ghidra, you can check out [Reverse Engineering a DS Game](https://www.starcubelabs.com/reverse-engineering-ds/) for a primer on reverse engineering, including steps to set up Ghidra with EoS symbols and an introduction to reading ARM assembly. You can also look at [Whirlwind Tour of ARM Assembly](https://www.coranac.com/tonc/text/asm.htm#sec-arm) for a more thorough ARM assembly reference.
 
@@ -19,44 +19,79 @@ You'll be prompted to create a new scratch by filling in a couple of fields.
 * Choose the DS (ARMv5TE) platform and the _Pokémon HeartGold/SoulSilver_ preset (which EoS also uses currently). This will set up the compiler and flags to match the compiler used by the EoS decomp.
 * In "Diff label", enter the name of the function you plan to decomp.
 * In "Target assembly", place the entire function from the `.s` file, including the `arm_func_start` and `arm_func_end`.
-* "Context" can contain definitions such as typedefs, structs, enums, and `extern` functions. It is technically not required, but using it will keep function source code clean when working on the scratch. You can grab a default context from [nitro/types.h](https://github.com/pret/pmd-sky/blob/main/lib/include/nitro/types.h); I usually exclude all the `#ifdef`s and take the typedefs along with the `#define`s for `TRUE`, `FALSE`, and `NULL`.
+* "Context" can contain definitions such as typedefs, structs, enums, and `extern` functions. It is technically not required, but using it will keep function source code clean when working on the scratch. You can grab a default context from [nitro/types.h](https://github.com/pret/pmd-sky/blob/main/lib/include/nitro/types.h); exclude all the `#ifdef`s and take the typedefs along with the `#define`s for `TRUE`, `FALSE`, and `NULL`.
 
-![Screenshot 2023-08-22 at 10 51 58 PM](https://github.com/pret/pmd-sky/assets/6516839/15d1ddc3-c757-4efd-abce-7917b05f9a95)
+![Screenshot 2023-08-23 at 10 35 06 PM](https://github.com/pret/pmd-sky/assets/6516839/c3cee573-0e94-4103-815f-559a37e14d66)
 
 If you filled in all fields correctly, "Create scratch" will create the scratch. The creation may fail if there are errors parsing the target assembly code, in which case you should review the parsing errors and the above instructions to see what went wrong. When the scratch is created, you'll be taken to the screen below.
 
-![Screenshot 2023-08-22 at 11 27 51 PM](https://github.com/pret/pmd-sky/assets/6516839/ff1c577c-7192-4e64-b345-5295f0edf83e)
+![Screenshot 2023-08-23 at 10 36 05 PM](https://github.com/pret/pmd-sky/assets/6516839/4e2092c9-10ac-40d0-a241-1eecedcb3e34)
 
 You'll see an empty C function on the left and the assembly comparison on the right, including the target assembly you inputted during setup. With an empty C function, the compiled (current) assembly is only a `bx lr` to return from the function.
 
 ## Decompiling the function
-At this point, you can begin decompiling the function. A common approach is to start with the output from an automated decompiler, like the ones in Ghidra or IDA, and clean up the code from there. Alternatively, you can write C code from scratch by looking at the target assembly.
+At this point, you can begin decompiling the function. A common approach is to start with the output from an automated decompiler, like the ones in Ghidra or IDA, and clean up the code from there. Alternatively, you can write C code from scratch by looking at the target assembly. If you haven't decompiled before, I recommend starting from scratch to learn the function decompiling process. You can then try using an automated decompiler on later functions to see if you prefer this approach.
 
-If you opt to use Ghidra and haven't already set it up, follow [this guide](https://www.starcubelabs.com/reverse-engineering-ds/#setting-up-a-reverse-engineering-environment) to do so. Once Ghidra is set up, choose the overlay of the function you're decompiling and find the function within the overlay. Copy the decompiler output into decomp.me as a starting point.
+### Decompiling a function from scratch
+The function can be cleaned up a bit. For example, the `param_1 == 0x0` would be clearer as `param_1 == NULL`. If you know what the function does in the context of game functionality, you can clean up further by naming variables. Cleanup is not strictly required, but it will help people who are reading the function you decomped.
+
+![Screenshot 2023-08-23 at 11 03 23 PM](https://github.com/pret/pmd-sky/assets/6516839/71f3e07b-1ecd-44cc-a118-f1ff7426476f)
+
+### Starting with automated decompiler output
+If you haven't already set up Ghidra, follow [this guide](https://www.starcubelabs.com/reverse-engineering-ds/#setting-up-a-reverse-engineering-environment) to do so. Once Ghidra is set up, choose the overlay of the function you're decompiling and find the function within the overlay. Copy the decompiler output into decomp.me as a starting point.
 
 > ![Screenshot 2023-08-22 at 11 12 53 PM](https://github.com/pret/pmd-sky/assets/6516839/c40587da-45df-4c29-9912-6a66b9304608)
 >
 > Decompiled function in Ghidra
 
-> ![Screenshot 2023-08-22 at 11 17 45 PM](https://github.com/pret/pmd-sky/assets/6516839/84fc7c05-9720-4a3a-a424-670b07fc0987)
+> ![Screenshot 2023-08-23 at 10 46 59 PM](https://github.com/pret/pmd-sky/assets/6516839/92edf8db-ee64-4d21-a110-c3b2c1d970b0)
 >
 > decomp.me with the Ghidra decompiler's output
 
+This function is already labeled in Ghidra because of previous reverse engineering work done with [pmdsky-debug](https://github.com/UsernameFodder/pmdsky-debug). This knowledge can be helpful if present, but it won't always be there.
+
 Ghidra uses primitive C types, but the decomp uses custom typedefs for its types, so the primitive types should be converted to the custom types. For example, `int` becomes `s32` and `bool` becomes `u8`. Also, use the macros `FALSE` and `TRUE` for booleans instead of `false` and `true`. Here's what the function looks like after cleaning up these types and macros.
 
-![Screenshot 2023-08-22 at 11 27 12 PM](https://github.com/pret/pmd-sky/assets/6516839/b6eb7a78-5679-4677-bf04-bc8d2add5875)
+![Screenshot 2023-08-23 at 10 48 21 PM](https://github.com/pret/pmd-sky/assets/6516839/960a6a66-123d-476e-a933-619c6c23edcb)
 
 The function now compiles successfully, but the compiled assembly does not the target assembly. In the vast majority of cases, the automated decompiler will not produce matching output. You'll have to read the target assembly and the mismatches and see what changes can be made to the C code to possibly produce a match.
 
-In the function above, you'll notice that the decompiled output uses a `!=`, but the mismatched portion of the target assembly uses `moveq` and `bxeq`. So let's try rearranging the function to use `==`.
+Breaking down the diff, the target assembly has the following:
+```
+cmp r0, #0
+moveq r0, #0
+bxeq lr
+```
+If r0 is 0, it is assigned to 0 as a return value, and the function exits.
 
-![Screenshot 2023-08-22 at 11 42 33 PM](https://github.com/pret/pmd-sky/assets/6516839/8008e5dc-7b47-49ff-84ea-41fffe091133)
+Meanwhile, the current assembly has the following instead:
+```
+cmp r0, #0
+beq 20
+...
+20: mov r0, #0
+```
+The logic is the same, but the `mov r0, #0` operation is at the end of the function instead of right after the `cmp`. The two branches in this function (`return *param_1 != 0` and `return FALSE`) are swapped in the assembly.
 
-That did the trick! The compiled and target assembly are now matching. If desired, this function can also be cleaned up by naming variables and making some simplifications. Cleanup is not strictly required, but it will help people who are reading the function you decomped.
+One way to change the compiled assembly is to flip the branches in the C code. Instead of this:
+```
+  if (param_1 != (s32 *)0x0) {
+    return *param_1 != 0;
+  }
+  return FALSE;
+```
+Invert the `if` statement and swap the branching logic accordingly:
+```
+  if (param_1 == (s32 *)0x0) {
+    return FALSE;
+  }
+  return *param_1 != 0;
+```
+![Screenshot 2023-08-23 at 10 59 37 PM](https://github.com/pret/pmd-sky/assets/6516839/ca832c15-6d72-48f1-9ce8-3a9e022a7492)
 
-![Screenshot 2023-08-22 at 11 47 00 PM](https://github.com/pret/pmd-sky/assets/6516839/0ed0fa91-e632-4e4b-961c-1b2ed81c5fb4)
+That did the trick! The compiled and target assembly are now matching.
 
-Do note that this guide uses a very short function for demonstration purposes. Longer functions will take more tweaks and possibly larger refactors to match.
+Note that not all functions will be this simple to match with automated decompiler output. Longer functions and more complicated logic give automated decompilers more trouble, and will take more tweaks and possibly large refactors to match. Some people prefer to avoid automated decompilers and stick to writing the function from scratch, and it is up to you to decide which approach you prefer.
 
 ## Inserting the decompiled function
 Now that the function has been decompiled, you'll need to add it into the decomp project and remove the corresponding raw assembly code.
