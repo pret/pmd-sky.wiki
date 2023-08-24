@@ -68,9 +68,9 @@ bxeq lr
 ```
 void ov29_022E0354(s32 param_0)
 ```
-`r0` is compared to 0. If it is 0, then return 0 from the function.
+The parameter is compared to 0. If it is 0, then return 0 from the function.
 ```
-if (r0 == 0)
+if (param_0 == 0)
 {
     return 0;
 }
@@ -79,7 +79,8 @@ The function's return type can also be updated. Again, you can pick a type arbit
 ```
 s32 ov29_022E0354(s32 param_0)
 ```
-![Screenshot 2023-08-23 at 11 50 06 PM](https://github.com/pret/pmd-sky/assets/6516839/ff8e5bdc-43d7-4c7d-ad69-e9a7474d0ca5)
+![Screenshot 2023-08-24 at 12 05 46 AM](https://github.com/pret/pmd-sky/assets/6516839/3516536a-dece-46ff-8aac-982c049fd998)
+
 The `cmp and `moveq` lines are now matched. `bxeq` isn't matched yet, but that's not surprising because there is no logic outside of the `if` statement yet to produce branching logic.
 
 The next line of assembly is:
@@ -101,7 +102,18 @@ cmp r0, #0
 movne r0, #1
 moveq r0, #0
 ```
-`r0` is now the dereferenced value of `param_0`. That value is compared to 0, and 
+`r0` is now the dereferenced value of `param_0`. That value is compared to 0, outputting a 1 if the value is nonzero and a 0 if the value is 0.
+```
+s32 param_0_result;
+if (param_0_value != 0)
+{
+    param_0_result = 1;
+}
+else
+{
+    param_0_result = 0;
+}
+```
 
 The function can be cleaned up a bit. For example, the `param_1 == 0x0` would be clearer as `param_1 == NULL`. If you know what the function does in the context of game functionality, you can clean up further by naming variables. Cleanup is not strictly required as long as the function is matching, but it will help people who are reading the function you decompiled.
 
@@ -120,9 +132,9 @@ If you haven't already set up Ghidra, follow [this guide](https://www.starcubela
 
 This function is already labeled in Ghidra because of previous reverse engineering work done with [pmdsky-debug](https://github.com/UsernameFodder/pmdsky-debug). This knowledge can be helpful if present, but it won't always be there.
 
-Ghidra uses primitive C types, but the decomp uses custom typedefs for its types, so the primitive types should be converted to the custom types. For example, `int` becomes `s32` and `bool` becomes `u8`. Also, use the macros `FALSE` and `TRUE` for booleans instead of `false` and `true`. Here's what the function looks like after cleaning up these types and macros.
+Ghidra uses primitive C types, but the decomp uses custom typedefs for its types, so the primitive types should be converted to the custom types. For example, `int` becomes `s32` and `bool` becomes `u8`. Also, use the macros `FALSE` and `TRUE` for booleans instead of `false` and `true`. Here's what the function looks like after cleaning up these types and macros, along with indentation and newlines.
 
-![Screenshot 2023-08-23 at 10 48 21 PM](https://github.com/pret/pmd-sky/assets/6516839/960a6a66-123d-476e-a933-619c6c23edcb)
+![Screenshot 2023-08-24 at 12 02 58 AM](https://github.com/pret/pmd-sky/assets/6516839/d6bbd5ca-0d7f-4dcf-9a06-e3e0013495a4)
 
 The function now compiles successfully, but the compiled assembly does not the target assembly. In the vast majority of cases, the automated decompiler will not produce matching output. You'll have to read the target assembly and the mismatches and see what changes can be made to the C code to possibly produce a match.
 
@@ -145,19 +157,21 @@ The logic is the same, but the `mov r0, #0` operation is at the end of the funct
 
 One way to change the compiled assembly is to flip the branches in the C code. Instead of this:
 ```
-  if (param_1 != (s32 *)0x0) {
+if (param_1 != (s32 *)0x0)
+{
     return *param_1 != 0;
-  }
-  return FALSE;
+}
+return FALSE;
 ```
 Invert the `if` statement and swap the branching logic accordingly:
 ```
-  if (param_1 == (s32 *)0x0) {
+if (param_1 == (s32 *)0x0)
+{
     return FALSE;
-  }
-  return *param_1 != 0;
+}
+return *param_1 != 0;
 ```
-![Screenshot 2023-08-23 at 10 59 37 PM](https://github.com/pret/pmd-sky/assets/6516839/ca832c15-6d72-48f1-9ce8-3a9e022a7492)
+![Screenshot 2023-08-24 at 12 04 19 AM](https://github.com/pret/pmd-sky/assets/6516839/36462445-f0d6-4334-adbe-6c66a81c2ef9)
 
 That did the trick! The compiled and target assembly are now matching.
 
