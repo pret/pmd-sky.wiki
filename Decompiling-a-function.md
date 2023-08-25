@@ -32,7 +32,7 @@ If you filled in all fields correctly, "Create scratch" will create the scratch.
 
 You'll see an empty C function on the left and the assembly comparison on the right, including the target assembly you inputted during setup. With an empty C function, the compiled (current) assembly is only a `bx lr` to return from the function.
 
-## Decompiling the function
+## Decompiling a function
 At this point, you can begin decompiling the function. A common approach is to start with the output from an automated decompiler, like the ones in Ghidra or IDA, and clean up the code from there. Alternatively, you can write C code from scratch by looking at the target assembly. If you haven't decompiled before, I recommend starting from scratch to learn the function decompiling process. You can then try using an automated decompiler on later functions to see if you prefer this approach.
 
 If you want to follow along with the function used in this guide, here is the target assembly:
@@ -53,7 +53,7 @@ ov29_022E0354: ; 0x022E0354
 
 Alternatively, if you are having trouble with the setup process, you can use [this scratch](https://decomp.me/scratch/madZ5) to see how a  scratch looks like when set up, including the target assembly, context, and compiler options.
 
-### Decompiling a function from scratch
+### Decompiling from scratch
 When decompiling from scratch, you'll be reading through the target assembly and translating this to C code. This section will step through that process.
 
 Let's start with the first three lines of assembly.
@@ -237,7 +237,7 @@ That did the trick! The compiled and target assembly are now matching.
 
 Note that not all functions will be this simple to match with automated decompiler output. Longer functions and more complicated logic give automated decompilers more trouble, and will take more tweaks and possibly large refactors to match. Some people prefer to avoid automated decompilers and stick to writing the function from scratch, and it is up to you to decide which approach you prefer.
 
-## Inserting the decompiled function
+## Inserting a decompiled function
 Now that the function has been decompiled, you'll need to add it into the decomp project and remove the corresponding raw assembly code.
 
 1. Create a `.c` in the `src` folder and a corresponding `.h` file in `include`.
