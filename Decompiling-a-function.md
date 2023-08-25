@@ -252,3 +252,22 @@ Now that the function has been decompiled, you'll need to add it into the decomp
 7. Find the split file in `main.lsf` and add two files after it: the corresponding `.o` to the new `.c` file, and the newly split off `.s` file.
 8. Run `make tidy` and `make` to ensure that the project compiles and produces a matching ROM. If the ROM doesn't match, you can compare the mismatched files with the [asmdiff tool](https://github.com/pret/pmd-sky/tree/main/tools/asmdiff) or a hex editor to troubleshoot the issue.
 9. If you want to decompile more functions, repeat the decomp process by finding a new function and creating a new scratch. If you are done, make a PR to the main `pmd-sky` repo.
+
+You can check out this [sample PR](https://github.com/pret/pmd-sky/pull/6) for an example of the changes needed to add a decompiled function to the decomp.
+
+## Function decomp tips
+The example function in this guide shows the overall process of decompiling a function, though it doesn't cover every situation you may encounter. While it is impractical to go over every possible assembly construct and its C equivalent, here are some assorted tips.
+* When working in decomp.me, any calls to other functions can be represented as extern functions, even if they are already decompiled in the decomp project. When adding the function to the decomp, you can replace these extern functions with #includes as needed, or leave the externs there for functions that have not been decompiled yet.
+* Keep in mind some of the more eclectic C constructs like (static) inline functions, ternary statements, gotos, and C library functions like `memcpy()`. All of these may produce different assembly compared to not using them.
+* If there are multiple places in a function with the same C code, the compiler may merge them into a single block of assembly and use unconditional branches to connect the different places to this block. This is known as a **tail merge**.
+* There are times where you'll match everything in the function aside from which registers are used. For example, two variables are assigned to registers `r4` and `r5` respectively, but the target assembly assigns the first variable to `r5` and the second to `r4` instead. This is known in the decomp community as a register swap or **regswap**, and is one of the more frustrating issues to run into. There are a number of possible code changes to try and fix a regswap. Note that this list is not exhaustive.
+    * Ensure that the register use is actually identical in functionality. It is easy to dismiss a difference as a regswap when it is actually a value being assigned to the wrong variable.
+    * Reuse a local variable in multiple places, or split a local variable into multiple variables.
+    * Add or collapse struct/array accesses with local variables.
+    * Assign macros and enums to local variables.
+    * Play with the structure of conditionals and loops.
+
+## Asking for help
+If you are having trouble matching a function, the pret Discord has an #asm2c channel where you can ask for help with matching. If you post the link to your decomp.me scratch on the channel, other people can fork the scratch to experiment on their own, and you'll see a notification on decomp.me if someone else successfully matches your function. You can also browse through previously matched functions for inspiration on tricks used by others to produce matching assembly. As you continue to decompile more, you can try helping others in the channel, which in turn will help you practice and gain exposure to the nuances of the decompilation process.
+
+If all else fails, you can leave the function in assembly within the decomp project and add a comment linking to your decomp.me scratch. This will provide others with a starting point if they want to try matching the function later on.
