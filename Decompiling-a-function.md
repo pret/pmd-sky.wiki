@@ -79,7 +79,7 @@ s32 ov29_022E0354(s32 param_0)
 ```
 ![Screenshot 2023-08-24 at 12 05 46 AM](https://github.com/pret/pmd-sky/assets/6516839/3516536a-dece-46ff-8aac-982c049fd998)
 
-The `cmp and `moveq` lines are now matched. `bxeq` isn't matched yet, but that's not surprising because there is no logic outside of the `if` statement yet to produce branching logic.
+The `cmp` and `moveq` lines are now matched. `bxeq` isn't matched yet, but that's not surprising because there is no logic outside of the `if` statement yet to produce branching logic.
 
 The next line of assembly is:
 ```
