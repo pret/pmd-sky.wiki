@@ -196,7 +196,7 @@ Ghidra uses primitive C types, but the decomp uses custom typedefs for its types
 
 ![Screenshot 2023-08-24 at 10 18 46 PM](https://github.com/pret/pmd-sky/assets/6516839/33e6c3f7-6a50-497e-8129-a5bda2ee5fad)
 
-The function now compiles successfully, but the compiled assembly does not the target assembly. In the vast majority of cases, the automated decompiler will not produce matching output. You'll have to read the target assembly and the mismatches and see what changes can be made to the C code to possibly produce a match.
+The function now compiles successfully, but the compiled assembly does not match the target assembly. In the vast majority of cases, the automated decompiler will not produce matching output. You'll have to read the target assembly and the mismatches and see what changes can be made to the C code to possibly produce a match.
 
 Breaking down the diff, the target assembly has the following:
 ```
