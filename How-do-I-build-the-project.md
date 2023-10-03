@@ -1,0 +1,1 @@
+See [INSTALL.md](https://github.com/pret/pmd-sky/blob/main/INSTALL.md) for full instruction on building this project.
