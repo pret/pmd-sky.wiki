@@ -22,7 +22,7 @@
 22. Add the SHA-1 hash for ARM7 and ensure that the ARM7 code builds and matches.
 23. Add the data files to the project along with their SHA-1 hashes.
 24. Add each data file to the Makefile. Ensure that the data files are listed in the same order that they are located at in the ROM.
-25. Convert the dumped banner to a PNG and add it to the project.
+25. Convert the dumped banner to a PNG and add it to the project. [The Unarchiver](https://theunarchiver.com/) (Mac only) can dump the banner from the ROM into a PNG.
 26. Build the project and ensure that the complete ROM matches.
 27. Find a simple function (or a few) and try to decompile them in [decomp.me](https://decomp.me/). Play around with the compiler version and compiler flags until the function matches.
 28. Add the decompiled function to the project and swap out the proper compiler version and flags.
