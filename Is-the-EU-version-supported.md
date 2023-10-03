@@ -1,1 +1,1 @@
-This decomp currently builds only the US version of the ROM; EU is not supported. Since a large portion of the EoS hacking community uses EU, adding EU support is being worked on. JP support is also under consideration.
+This decomp currently builds only the US version of the ROM; EU is not supported. Since a large portion of the EoS hacking community uses EU, EU support is being worked on. JP support is also under consideration.
