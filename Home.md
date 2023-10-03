@@ -1,8 +1,8 @@
 ## FAQ
-* [How do I build the project?](How-do-I-build-the-project)
 * [Can I create hacks with this project?](Can-I-create-hacks-with-this-project)
 * [Is the EU version supported?](Is-the-EU-version-supported)
 * [How was this project originally set up?](How-was-this-project-originally-set-up)
+* [How do I build the project?](How-do-I-build-the-project)
 
 ## Guides
 * [Decompiling a function](Decompiling-a-function)
