@@ -1,6 +1,6 @@
 ## FAQ
 * [Can I create hacks with this project?](Can-I-create-hacks-with-this-project)
-* [Is the EU version supported?](Is-the-EU-version-supported)
+* [Which game versions/languages are supported?](Which-game-versions-languages-are-supported)
 * [How was this project originally set up?](How-was-this-project-originally-set-up)
 
 ## Guides
