@@ -1,0 +1,1 @@
+This decomp currently builds the US and EU release version of the ROM. JP support is also under consideration.
