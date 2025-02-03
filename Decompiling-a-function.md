@@ -283,6 +283,7 @@ The example function in this guide shows the overall process of decompiling a fu
     * Assign macros and enums to local variables.
     * Play with the structure of conditionals and loops.
     * Surround parts of the function with no-op `do while(0)` loops.
+* [This page](https://pastebin.com/raw/XjJpBzah) has more tips to try.
 
 ### Permuter
 Another option for dealing with regswaps is the [decomp permuter](https://github.com/simonlindholm/decomp-permuter). This program will randomly change a function with some of the regswap tricks above to try matching the function.
