@@ -1,1 +1,1 @@
-This decomp currently builds the US and EU release version of the ROM. JP support is also under consideration.
+This decomp supports all three release versions of Explorers of Sky, namely North America (NA/US), Europe (EU), and Japan (JP). The NA version is built by the default `make` command, while EU and JP versions can be built with `make eu` and `make jp` respectively.
