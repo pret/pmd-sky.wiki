@@ -319,18 +319,7 @@ If you are unable to matching the ASM exactly, but are confident that your C cod
 
 ### Manually inserting a nonmatching function
 Alternatively, to set up a nonmatching function up manually, follow similar steps to manually inserting a matching function, except with the following differences:
-1. If the function is in the middle of the `.s` file, split it just like with a matching function, but leave the target function in the old `.s` file.
-2. Surround the function's raw ASM with `#ifndef NONMATCHING`
-```
-; https://decomp.me/scratch/jVfou
-#ifndef NONMATCHING
-	arm_func_start AiConsiderMove
-AiConsiderMove: ; 0x02319880
-...
-	arm_func_end AiConsiderMove
-#endif
-```
-3. In the `.c` file, surround the function with `#ifdef NONMATCHING`
+1. In the `.c` file, add a preprocessor conditional on the `NONMATCHING` variable to use C for a nonmatching build and ASM for a matching build. Add `asm` at the start of the function header in the matching clause.
 ```
 // https://decomp.me/scratch/jVfou
 #ifdef NONMATCHING
@@ -338,8 +327,18 @@ u32 AiConsiderMove(struct ai_possible_move *ai_possible_move, struct entity *mon
 {
 ...
 }
+#else
+asm u32 AiConsiderMove(struct ai_possible_move *ai_possible_move, struct entity *monster, struct move *move)
+{
+}
 #endif
 ```
+2. Add the function's ASM in the matching clause's function body.
+3. Clean up the ASM to allow it to compile:
+    1. Replace register mnemonics `sb`, `sl`, and `fp` with the corresponding numbered registers `r9`, `r10`, and `r11`.
+    2. Remove `.align`.
+    3. If there are any values after the function, find their usages within the function (e.g. `ldr r0, _0231A45C ; =DUNGEON_PTR`), and extract the commented-out values (`ldr r0, =DUNGEON_PTR`).
+    4. Remove any comments marking jump tables.
 
 ### Validating a nonmatching function
 To validate that a nonmatching function builds, first run `make tidy` to clean up the build files. Then, run `make us-nonmatching` (or one of the other languages if the function has EU/JP-specific code), and make sure the build runs to completion. The built binary will not match the original ROM hash, but if you make it to the point where it compares hashes, then you know the ROM can build successfully.
