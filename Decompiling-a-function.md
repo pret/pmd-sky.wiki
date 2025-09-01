@@ -92,7 +92,7 @@ And now to add the load to the function body.
 ```
 s32 param_0_value = *param_0;
 ```
-Note that the line of code above is currently optimized out of the compiled assembly, since `param_0_value` is loaded by not used. Don't worry, it will be used by the time the end of the function is reached.
+Note that the line of code above is currently optimized out of the compiled assembly, since `param_0_value` is not used. Don't worry, it will be used by the time the end of the function is reached.
 
 Now for the next lines of assembly:
 ```
